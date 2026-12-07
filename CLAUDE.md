@@ -33,7 +33,7 @@ Next.js 14 (App Router) · TypeScript strict · Tailwind + shadcn/ui + lucide-re
 
 ## Avancement
 - [x] Étape 0 : setup, thème, schéma SQL, RLS, fonctions, seed, HMAC testé
-- [x] Étape 1 : connexion, mot de passe oublié/réinitialisation, middleware, `requireSession(roles)`, layout (sidebar desktop, menu horizontal mobile), thème clair/sombre
+- [x] Étape 1 : connexion sans mot de passe (lien envoyé par e-mail, `signInWithOtp`, pas d’inscription libre), middleware, `requireSession(roles)`, layout (sidebar desktop, menu horizontal mobile), thème clair/sombre
 - [x] Étape 2 : Stocks (catalogue paginé côté serveur via la vue `v_produits_stock`, mouvements, alertes rouge/orange/DLC, fiche + historique, inventaire mobile avec validation, import/export CSV, archivage annulable)
 - [x] Étape 3 : fournisseurs (fiche, stats), commandes (statuts, « Valider et envoyer » → n8n, réception, duplication, « Commander » depuis les stocks), webhook `orders`
 - [x] Étape 4 : journal des appels IA (gérant), stats, webhook `calls`, purge RGPD
@@ -92,7 +92,7 @@ Next.js 14 (App Router) · TypeScript strict · Tailwind + shadcn/ui + lucide-re
 ## Paramètres (étape 8)
 - Réservé au gérant. Onglets : Général (nom/logo/couleurs, seuil DLC, conservation des appels), Utilisateurs, Horaires (+ saisons, fermetures), Adresses, Journal et données.
 - **Thème dynamique** : `parametres.complexe` → `cssTheme()` (`src/lib/theme.ts`) injecté dans le `<head>` du layout racine (`force-dynamic`). Une couleur de marque doit avoir un contraste ≥ 4,5:1 avec le blanc (sinon refusée, et `cssTheme` ne produit rien : aucune injection CSS possible). Mode sombre : couleur éclaircie automatiquement. Le logo est envoyé dans le bucket Storage `public-assets` (gérant seul en écriture, PNG/JPEG/WebP ≤ 1 Mo) ; l'action n'accepte que des URL de ce bucket. La ligne `complexe` est lisible sans connexion (policy), le reste des paramètres exige d'être connecté.
-- **Utilisateurs** : invitation par e-mail (`inviteUserByEmail`, lien vers `/reinitialiser`) + création du profil ; garde-fous testés (`verifierModification`/`verifierSuppression`) : on ne se retire pas ses droits, on ne supprime pas le dernier gérant. Désactiver un compte coupe l'accès immédiatement (garde serveur + fonctions RLS).
+- **Utilisateurs** : invitation par e-mail (`inviteUserByEmail`, lien de connexion vers `/auth/callback`) + création du profil ; garde-fous testés (`verifierModification`/`verifierSuppression`) : on ne se retire pas ses droits, on ne supprime pas le dernier gérant. Désactiver un compte coupe l'accès immédiatement (garde serveur + fonctions RLS).
 - **RGPD** : `GET /api/rgpd/export?user=` (gérant : tout le monde ; sinon soi-même ; journalisé) ; suppression = `auth.admin.deleteUser` (cascade profil/conversations/notifications), historique métier conservé anonymisé (FK `on delete set null`, migration 0009), `audit_log` anonymisé + entrée `RGPD_SUPPRESSION`.
 - **Adresses des automatisations** : `urlWebhookAutorisee()` refuse http en production, localhost, IP privées, `*.internal/*.local` et les identifiants dans l'URL (anti-SSRF ; le contrôle est refait à chaque appel). Limite connue : pas de protection contre le DNS rebinding. Les secrets ne passent jamais par l'interface (seul leur état « configuré / manquant » est affiché).
 - Horaires : `horairesDuJour()` (testé) calcule saison + fermetures ; exposé à n8n par `GET /api/webhooks/n8n/horaires`.
@@ -103,6 +103,9 @@ Next.js 14 (App Router) · TypeScript strict · Tailwind + shadcn/ui + lucide-re
 - Les données des formulaires du panneau sont chargées à l'ouverture (`src/server/actions/ajout-rapide.ts`) ; `rechercheGlobale` (produits, fournisseurs, commandes) respecte la RLS et le rôle.
 - **Brouillons de formulaire** : localStorage, propres à chaque utilisateur, expirés à 7 jours, **effacés à la déconnexion** (appareils partagés). `[data-search]` marque le champ ciblé par la touche `/`.
 - Sur téléphone, le catalogue des stocks s'affiche en cartes (boutons Entrée / Sortie / Commander pleine largeur) ; le bouton flottant est masqué pendant le comptage d'inventaire.
+
+## Accès sans connexion (décision du client)
+- Plus d'écran de connexion ni de déconnexion : toute visite sans session passe par `/auth/auto`, qui ouvre une session sur le compte `ACCES_LIBRE_EMAIL` (lien magique généré et vérifié côté serveur via service_role, aucun e-mail envoyé). **Toute personne connaissant l'adresse du site a les droits de ce compte** (risque accepté par le client, prévenu). Pour revenir à une vraie connexion : retirer `/auth/auto` et restaurer la page `/connexion`.
 
 ## Pièges rencontrés (à ne pas reproduire)
 - **Jamais de fonction fléchée en prop d'un composant client depuis une page serveur** : seule une référence d'action serveur peut passer. `ActionButton` reçoit donc `action={validerEtEnvoyer} argument={id}`.

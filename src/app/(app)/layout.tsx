@@ -3,7 +3,6 @@ export const dynamic = "force-dynamic";
 import { Marque } from "@/components/layout/marque";
 import { AjoutBureau, AjoutMobile, BoutonRecherche } from "@/components/ajout-rapide/ajout-menu";
 import { OutilsProvider } from "@/components/ajout-rapide/contexte";
-import { LogoutButton } from "@/components/layout/logout-button";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { NavLinks } from "@/components/layout/nav-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -33,7 +32,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
             {session.role !== "salarie" && <NotificationBell />}
             <ThemeToggle />
-            <LogoutButton />
           </div>
         </header>
         <div className="border-b bg-card p-2 md:hidden">
