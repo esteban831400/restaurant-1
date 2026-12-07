@@ -104,6 +104,9 @@ Next.js 14 (App Router) · TypeScript strict · Tailwind + shadcn/ui + lucide-re
 - **Brouillons de formulaire** : localStorage, propres à chaque utilisateur, expirés à 7 jours, **effacés à la déconnexion** (appareils partagés). `[data-search]` marque le champ ciblé par la touche `/`.
 - Sur téléphone, le catalogue des stocks s'affiche en cartes (boutons Entrée / Sortie / Commander pleine largeur) ; le bouton flottant est masqué pendant le comptage d'inventaire.
 
+## Accès sans connexion (décision du client)
+- Plus d'écran de connexion ni de déconnexion : toute visite sans session passe par `/auth/auto`, qui ouvre une session sur le compte `ACCES_LIBRE_EMAIL` (lien magique généré et vérifié côté serveur via service_role, aucun e-mail envoyé). **Toute personne connaissant l'adresse du site a les droits de ce compte** (risque accepté par le client, prévenu). Pour revenir à une vraie connexion : retirer `/auth/auto` et restaurer la page `/connexion`.
+
 ## Pièges rencontrés (à ne pas reproduire)
 - **Jamais de fonction fléchée en prop d'un composant client depuis une page serveur** : seule une référence d'action serveur peut passer. `ActionButton` reçoit donc `action={validerEtEnvoyer} argument={id}`.
 - Les variables `NEXT_PUBLIC_*` sont inlinées au build : build sans elles = écran d'erreur dans le navigateur.
