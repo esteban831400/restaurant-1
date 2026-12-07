@@ -92,7 +92,7 @@ export async function inviterUtilisateur(input: unknown): Promise<ActionResult> 
   const origine = headers().get("origin") ?? process.env.NEXT_PUBLIC_APP_URL;
   const { data, error } = await admin.auth.admin.inviteUserByEmail(v.email, {
     data: { nom_complet: v.nom_complet },
-    ...(origine ? { redirectTo: `${origine}/auth/callback?next=/reinitialiser` } : {}),
+    ...(origine ? { redirectTo: `${origine}/auth/callback` } : {}),
   });
   if (error || !data.user) {
     return { ok: false, error: /already|registered|exists/i.test(error?.message ?? "") ? "Cette adresse e-mail est déjà utilisée." : "L'invitation n'a pas pu être envoyée." };
